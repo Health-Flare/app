@@ -193,10 +193,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _routedHarness(
-          const PostSetupFlowScreen(
+          PostSetupFlowScreen(
             showWeatherStep: true,
             showFirstLogStep: true,
             profileName: 'Ethan',
+            requestLocationPermission: () async => true,
           ),
           overrides: [
             firstLogPromptProvider.overrideWith(_FakeFirstLogPrompt.new),
@@ -208,7 +209,7 @@ void main() {
       expect(find.byType(WeatherTrackingOptInSheet), findsOneWidget);
       expect(find.byType(StepProgressDots), findsOneWidget);
 
-      await tester.tap(find.text('No thanks'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       expect(find.byType(FirstLogPrompt), findsOneWidget);
@@ -219,10 +220,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _routedHarness(
-          const PostSetupFlowScreen(
+          PostSetupFlowScreen(
             showWeatherStep: false,
             showFirstLogStep: true,
             profileName: 'Ethan',
+            requestLocationPermission: () async => true,
           ),
           overrides: [
             firstLogPromptProvider.overrideWith(_FakeFirstLogPrompt.new),
@@ -235,29 +237,63 @@ void main() {
       expect(find.byType(FirstLogPrompt), findsOneWidget);
     });
 
-    testWidgets('Skip on the weather step declines tracking and advances', (
-      tester,
-    ) async {
-      final weatherNotifier = _FakeWeatherOptIn();
-      await tester.pumpWidget(
-        _routedHarness(
-          const PostSetupFlowScreen(
-            showWeatherStep: true,
-            showFirstLogStep: true,
-            profileName: 'Ethan',
+    testWidgets(
+      '"Continue" on the weather step requests the real OS permission and '
+      'records the actual result, not an assumed one',
+      (tester) async {
+        final weatherNotifier = _FakeWeatherOptIn();
+        await tester.pumpWidget(
+          _routedHarness(
+            PostSetupFlowScreen(
+              showWeatherStep: true,
+              showFirstLogStep: true,
+              profileName: 'Ethan',
+              // The user hits "Continue" but then taps "Don't Allow" at
+              // the real system prompt: the app must record that, not
+              // whatever "Continue" might seem to imply (#5.1.1(iv)).
+              requestLocationPermission: () async => false,
+            ),
+            overrides: [
+              firstLogPromptProvider.overrideWith(_FakeFirstLogPrompt.new),
+              weatherOptInProvider.overrideWith(() => weatherNotifier),
+            ],
           ),
-          overrides: [
-            firstLogPromptProvider.overrideWith(_FakeFirstLogPrompt.new),
-            weatherOptInProvider.overrideWith(() => weatherNotifier),
-          ],
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
 
-      expect(weatherNotifier.lastResult, isFalse);
-      expect(find.byType(FirstLogPrompt), findsOneWidget);
-    });
+        expect(weatherNotifier.lastResult, isFalse);
+        expect(find.byType(FirstLogPrompt), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Skip on the weather step still requests the real OS permission '
+      '(no custom-UI bypass of the system prompt, #5.1.1(iv))',
+      (tester) async {
+        final weatherNotifier = _FakeWeatherOptIn();
+        await tester.pumpWidget(
+          _routedHarness(
+            PostSetupFlowScreen(
+              showWeatherStep: true,
+              showFirstLogStep: true,
+              profileName: 'Ethan',
+              requestLocationPermission: () async => true,
+            ),
+            overrides: [
+              firstLogPromptProvider.overrideWith(_FakeFirstLogPrompt.new),
+              weatherOptInProvider.overrideWith(() => weatherNotifier),
+            ],
+          ),
+        );
+
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
+
+        expect(weatherNotifier.lastResult, isTrue);
+        expect(find.byType(FirstLogPrompt), findsOneWidget);
+      },
+    );
   });
 }

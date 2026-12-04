@@ -16,16 +16,16 @@ Feature: Weather context on log entries
     And it explains that my health records are never sent
     And it explains that my location is not saved, only the weather
 
-  Scenario: Accepting weather opt-in enables tracking
+  Scenario: Accepting the weather opt-in message requests OS location permission
     Given the weather opt-in sheet is shown
-    When I tap "Enable weather tracking"
-    Then weather tracking is enabled on my profile
-    And the opt-in sheet is dismissed
+    When I tap "Continue"
+    Then the OS location permission dialog is shown
+    And weather tracking is enabled on my profile only if I grant permission there
 
-  Scenario: Declining weather opt-in leaves tracking disabled
+  Scenario: Weather opt-in never offers its own way to skip the OS permission prompt
     Given the weather opt-in sheet is shown
-    When I tap "No thanks"
-    Then weather tracking remains disabled on my profile
+    Then there is exactly one action, "Continue", and no "No thanks" or similar decline
+    And dismissing the step via "Continue" or the header's "Skip" both lead to the OS prompt
 
   Scenario: Only an approximate location is sent
     Given my device reports a location of 43.651070, -79.347015

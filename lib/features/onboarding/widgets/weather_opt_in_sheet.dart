@@ -4,17 +4,21 @@ import 'package:flutter/material.dart';
 /// shown once per profile after onboarding completes.
 ///
 /// Explains why weather tracking is valuable for chronic illness
-/// management and lets the user opt in or decline. All data remains
-/// on device; the only network call is a weather fetch when the user
-/// opens the quick-log sheet.
+/// management, then sends the user straight to the real OS location
+/// permission prompt. All data remains on device; the only network call
+/// is a weather fetch when the user opens the quick-log sheet.
 ///
-/// [onResult] is called with `true` if the user taps "Enable weather
-/// tracking" and `false` if they tap "Not now". The caller is
-/// responsible for persisting the preference and advancing the flow.
+/// Deliberately has one button, labelled "Continue" rather than "Enable
+/// weather tracking", and no way to decline here: App Store guideline
+/// 5.1.1(iv) requires that a custom pre-permission message always lead to
+/// the actual system prompt, where the user makes the real Allow/Don't
+/// Allow decision — a custom-UI opt-out that skips the system prompt
+/// entirely isn't allowed. [onContinue] is responsible for triggering
+/// that request, recording the real result, and advancing the flow.
 class WeatherTrackingOptInSheet extends StatelessWidget {
-  const WeatherTrackingOptInSheet({super.key, required this.onResult});
+  const WeatherTrackingOptInSheet({super.key, required this.onContinue});
 
-  final void Function(bool enabled) onResult;
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +59,10 @@ class WeatherTrackingOptInSheet extends StatelessWidget {
           Text(
             'Changes in temperature, humidity, and barometric pressure '
             'can influence how people feel with chronic conditions, '
-            'yet most people never think to track it. Enabling this '
-            'silently captures weather conditions at the moment of each '
-            'entry, so patterns become visible over time.',
+            'yet most people never think to track it. If you allow '
+            'location access next, this silently captures weather '
+            'conditions at the moment of each entry, so patterns become '
+            'visible over time.',
             style: tt.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
               height: 1.55,
@@ -70,7 +75,8 @@ class WeatherTrackingOptInSheet extends StatelessWidget {
             'To look up the weather, your approximate location is sent to '
             'Open-Meteo, a weather service, when you start a new entry. Only '
             'the location is sent, never your health records. The weather is '
-            'saved with your entry; the location is not.',
+            'saved with your entry; the location is not. You can change this '
+            'later in Settings.',
             style: tt.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
               fontStyle: FontStyle.italic,
@@ -79,23 +85,13 @@ class WeatherTrackingOptInSheet extends StatelessWidget {
 
           const SizedBox(height: 32),
 
-          // Primary action
+          // Single action: leads to the real system permission prompt.
+          // No in-sheet decline — see the class doc for why.
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: () => onResult(true),
-              child: const Text('Enable weather tracking'),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Secondary action: equal visual weight, no deferral framing
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => onResult(false),
-              child: const Text('No thanks'),
+              onPressed: onContinue,
+              child: const Text('Continue'),
             ),
           ),
         ],

@@ -195,34 +195,38 @@ Feature: Onboarding
   Scenario: The mini-flow shows only the steps still pending for this profile
     Given a profile has just been created
     When its dashboard loads for the first time
-    Then I am shown the "Enable weather tracking" step followed by "Log your first entry"
+    Then I am shown the "Weather tracking" step followed by "Log your first entry"
     And each uses the same guided-flow header, dots, and button styling as the main onboarding steps
 
-  Scenario: Weather tracking is offered before the first-log prompt
-    Given I am on the "Enable weather tracking" step
+  Scenario: Weather tracking is explained, then a single neutral action leads onward
+    Given I am on the "Weather tracking" step
     Then I see an explanation of why weather correlates with chronic illness symptoms
-    And I see "Enable weather tracking" and "Not now" as equally weighted actions
+    # App Store guideline 5.1.1(iv): a custom pre-permission message must
+    # not pre-decide the outcome or offer its own decline — the wording
+    # must be neutral and the only way forward is the real OS prompt.
+    And I see exactly one action, "Continue", not "Enable weather tracking" or "No thanks"
 
-  Scenario: Enabling weather tracking requests location permission
-    Given I am on the "Enable weather tracking" step
-    When I tap "Enable weather tracking"
+  Scenario: Continuing past the message always reaches the real OS permission prompt
+    Given I am on the "Weather tracking" step
+    When I tap "Continue"
     Then the OS location permission dialog is shown
     When I grant location permission
     Then weather tracking is enabled for this profile
     And I am shown "Log your first entry"
 
-  Scenario: Declining weather tracking advances without asking again
-    Given I am on the "Enable weather tracking" step
-    When I tap "Not now" or "Skip"
+  Scenario: Skipping the step still reaches the OS permission prompt, never silently disables tracking
+    Given I am on the "Weather tracking" step
+    When I tap "Skip"
+    Then the OS location permission dialog is shown
+    When I deny location permission
     Then weather tracking is disabled for this profile
     And I am shown "Log your first entry"
     And I am not asked about weather tracking again for this profile
 
-  Scenario: Denying location permission after enabling disables the feature gracefully
-    Given I am on the "Enable weather tracking" step
-    When I tap "Enable weather tracking" and then deny the OS location permission
+  Scenario: Denying location permission disables the feature
+    Given I am on the "Weather tracking" step
+    When I tap "Continue" and then deny the OS location permission
     Then weather tracking is disabled for this profile
-    And I see a brief message explaining that location access is needed
     And I can enable it later from profile settings
 
   Scenario: Weather tracking can be changed later from profile settings
@@ -270,7 +274,7 @@ Feature: Onboarding
     Given profile "Sarah" already exists and has completed onboarding
     When I create a new profile "Dad" from the profile manager
     Then "Welcome", "What you can track", "Your privacy", and "Create profile" are not shown again
-    And the "Enable weather tracking" and "Log your first entry" steps are shown for "Dad" once his dashboard loads
+    And the "Weather tracking" and "Log your first entry" steps are shown for "Dad" once his dashboard loads
 
   Scenario: Classification runs locally with no network call during the mini-flow
     Given I am on the "Log your first entry" step

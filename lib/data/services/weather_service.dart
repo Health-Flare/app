@@ -9,6 +9,33 @@ import 'package:health_flare/models/weather_snapshot.dart';
 class WeatherService {
   WeatherService._();
 
+  /// Checks current location permission, requesting it if not yet
+  /// determined. Returns true when permission is granted (at least while
+  /// in use), false when denied.
+  ///
+  /// Split out from [fetch] so callers that only need a yes/no answer —
+  /// e.g. the weather opt-in step, which must send the user straight to
+  /// the real OS permission prompt rather than deciding in custom UI
+  /// (App Store guideline 5.1.1(iv)) — don't have to fetch a position too.
+  static Future<bool> ensureLocationPermission({
+    Future<LocationPermission> Function() checkPermission =
+        Geolocator.checkPermission,
+    Future<LocationPermission> Function() requestPermission =
+        Geolocator.requestPermission,
+  }) async {
+    var permission = await checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await requestPermission();
+    }
+    return permission != LocationPermission.denied &&
+        permission != LocationPermission.deniedForever;
+  }
+
+  /// [ensureLocationPermission] with the real platform channel on both
+  /// sides: the thing to override with a fake in tests, since there's no
+  /// geolocator test double registered and the real one throws.
+  static Future<bool> hasLocationPermission() => ensureLocationPermission();
+
   /// [requestPermission] shows the OS location prompt; the app lock wraps
   /// it so answering the prompt doesn't lock the app (#100).
   static Future<WeatherSnapshot?> fetch({
@@ -16,15 +43,10 @@ class WeatherService {
         Geolocator.requestPermission,
   }) async {
     try {
-      // Check/request location permission.
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        return null;
-      }
+      final granted = await ensureLocationPermission(
+        requestPermission: requestPermission,
+      );
+      if (!granted) return null;
 
       // Get coarse position (faster; sufficient for city-level weather).
       final position = await Geolocator.getCurrentPosition(
