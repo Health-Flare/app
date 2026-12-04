@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:health_flare/core/providers/app_lock_provider.dart';
 import 'package:health_flare/core/providers/onboarding_provider.dart';
+import 'package:health_flare/data/services/weather_service.dart';
 import 'package:health_flare/features/onboarding/widgets/first_log_prompt.dart';
 import 'package:health_flare/features/onboarding/widgets/weather_opt_in_sheet.dart';
 import 'package:health_flare/features/shared/widgets/guided_step_header.dart';
@@ -21,11 +23,18 @@ class PostSetupFlowScreen extends ConsumerStatefulWidget {
     required this.showWeatherStep,
     required this.showFirstLogStep,
     required this.profileName,
+    this.requestLocationPermission = WeatherService.hasLocationPermission,
   });
 
   final bool showWeatherStep;
   final bool showFirstLogStep;
   final String profileName;
+
+  /// Checks/requests the OS location permission and reports whether it
+  /// was granted. Overridable because the real implementation
+  /// ([WeatherService.hasLocationPermission]) touches a platform channel
+  /// with no test double registered — widget tests must supply a fake.
+  final Future<bool> Function() requestLocationPermission;
 
   @override
   ConsumerState<PostSetupFlowScreen> createState() =>
@@ -69,22 +78,32 @@ class _PostSetupFlowScreenState extends ConsumerState<PostSetupFlowScreen> {
     );
   }
 
+  /// Skipping the weather step must still reach the real permission
+  /// prompt (App Store guideline 5.1.1(iv): no custom-UI way to bypass
+  /// it), so it's wired to the exact same handler as the step's own
+  /// "Continue" button. Only the first-log step has a true skip.
   Future<void> _skipCurrentStep() async {
     if (_steps[_index] == _StepKind.weather) {
-      await _handleWeatherResult(false);
+      await _handleWeatherContinue();
     } else {
       await ref.read(firstLogPromptProvider.notifier).markShown();
       _advance();
     }
   }
 
-  Future<void> _handleWeatherResult(bool enabled) async {
-    await ref.read(weatherOptInProvider.notifier).dismiss(enabled: enabled);
+  /// Sends the user straight to the OS location permission prompt (via
+  /// the app lock so answering it doesn't trigger the app lock, #100),
+  /// then persists whatever the user actually decided there — never a
+  /// decision made in this screen's own UI.
+  Future<void> _handleWeatherContinue() async {
+    final lock = ref.read(appLockProvider.notifier);
+    final granted = await lock.whileAway(widget.requestLocationPermission);
+    await ref.read(weatherOptInProvider.notifier).dismiss(enabled: granted);
     _advance();
   }
 
   String _titleFor(_StepKind step) => switch (step) {
-    _StepKind.weather => 'Enable weather tracking',
+    _StepKind.weather => 'Weather tracking',
     _StepKind.firstLog => 'Log your first entry',
   };
 
@@ -117,7 +136,7 @@ class _PostSetupFlowScreenState extends ConsumerState<PostSetupFlowScreen> {
                       if (step == _StepKind.weather)
                         SingleChildScrollView(
                           child: WeatherTrackingOptInSheet(
-                            onResult: _handleWeatherResult,
+                            onContinue: _handleWeatherContinue,
                           ),
                         )
                       else

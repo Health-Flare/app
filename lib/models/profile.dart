@@ -42,8 +42,8 @@ class Profile {
   /// Whether weather context is captured at the time of each log entry.
   final bool weatherTrackingEnabled;
 
-  /// Material seed color (ARGB int) for this profile's ColorScheme.
-  /// Null = use the app default theme.
+  /// Legacy field, no longer used for theming (see `ProfileIsar.colorSeed`
+  /// for why). Kept only for backward compatibility with existing installs.
   final int? colorSeed;
 
   /// Whether menstrual cycle tracking is enabled for this profile.

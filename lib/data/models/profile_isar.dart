@@ -31,8 +31,12 @@ class ProfileIsar {
   /// Whether the weather opt-in prompt has been shown for this profile.
   bool weatherOptInShown = false;
 
-  /// Material seed color for this profile's ColorScheme.
-  /// Null = use the app default. Auto-assigned from a palette on creation.
+  /// Legacy per-profile Material seed color. No longer read anywhere: the
+  /// whole-app re-theming it used to drive (via `AppTheme.forSeed`, now
+  /// removed) violated the brand's single-colour identity system. Kept only
+  /// so existing installs' stored values don't need a migration; never
+  /// write a new value here. Profile differentiation uses
+  /// [AppColors.profileTagPalette] keyed off profile id instead.
   int? colorSeed;
 
   /// Whether menstrual cycle tracking is enabled for this profile.

@@ -3,16 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:health_flare/features/onboarding/widgets/weather_opt_in_sheet.dart';
 
-Widget _buildSheet({required void Function(bool) onResult}) {
+Widget _buildSheet({required VoidCallback onContinue}) {
   return MaterialApp(
-    home: Scaffold(body: WeatherTrackingOptInSheet(onResult: onResult)),
+    home: Scaffold(body: WeatherTrackingOptInSheet(onContinue: onContinue)),
   );
 }
 
 void main() {
   group('WeatherTrackingOptInSheet', () {
     testWidgets('shows a descriptive title', (tester) async {
-      await tester.pumpWidget(_buildSheet(onResult: (_) {}));
+      await tester.pumpWidget(_buildSheet(onContinue: () {}));
       expect(find.text('Track weather with every log'), findsOneWidget);
       expect(
         find.textContaining('approximate location is sent to Open-Meteo'),
@@ -24,39 +24,35 @@ void main() {
     testWidgets('shows an explanation mentioning barometric pressure', (
       tester,
     ) async {
-      await tester.pumpWidget(_buildSheet(onResult: (_) {}));
+      await tester.pumpWidget(_buildSheet(onContinue: () {}));
       expect(
         find.textContaining('barometric pressure', findRichText: true),
         findsOneWidget,
       );
     });
 
-    testWidgets('shows both action buttons', (tester) async {
-      await tester.pumpWidget(_buildSheet(onResult: (_) {}));
-      expect(find.text('Enable weather tracking'), findsOneWidget);
-      expect(find.text('No thanks'), findsOneWidget);
-    });
-
-    testWidgets('"No thanks" calls onResult(false)', (tester) async {
-      bool? result;
-      await tester.pumpWidget(_buildSheet(onResult: (v) => result = v));
-
-      await tester.tap(find.text('No thanks'));
-      await tester.pump();
-
-      expect(result, false);
-    });
-
-    testWidgets('"Enable weather tracking" calls onResult(true)', (
+    // App Store guideline 5.1.1(iv): a custom pre-permission message must
+    // not offer its own decline path, and its button must not be worded
+    // like it's granting the permission itself ("Enable weather
+    // tracking") — the real decision happens at the OS prompt next.
+    testWidgets('shows exactly one neutral "Continue" action, no decline', (
       tester,
     ) async {
-      bool? result;
-      await tester.pumpWidget(_buildSheet(onResult: (v) => result = v));
+      await tester.pumpWidget(_buildSheet(onContinue: () {}));
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Enable weather tracking'), findsNothing);
+      expect(find.text('No thanks'), findsNothing);
+      expect(find.text('Not now'), findsNothing);
+    });
 
-      await tester.tap(find.text('Enable weather tracking'));
+    testWidgets('"Continue" calls onContinue', (tester) async {
+      var called = false;
+      await tester.pumpWidget(_buildSheet(onContinue: () => called = true));
+
+      await tester.tap(find.text('Continue'));
       await tester.pump();
 
-      expect(result, true);
+      expect(called, isTrue);
     });
   });
 }

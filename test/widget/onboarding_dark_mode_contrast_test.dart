@@ -168,7 +168,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,
-          home: Scaffold(body: WeatherTrackingOptInSheet(onResult: (_) {})),
+          home: Scaffold(body: WeatherTrackingOptInSheet(onContinue: () {})),
         ),
       );
       await tester.pump();

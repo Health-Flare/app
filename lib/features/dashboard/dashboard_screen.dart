@@ -51,7 +51,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (!showWeather && !showFirstLog) return;
 
     final profile = ref.read(activeProfileDataProvider);
-    await Navigator.of(context).push(
+    // Root navigator, not the ShellRoute's nested one: pushing on the
+    // branch navigator leaves the bottom NavigationBar mounted outside the
+    // route and visible beneath this "fullscreen" dialog.
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (_) => PostSetupFlowScreen(

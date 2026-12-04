@@ -171,14 +171,20 @@ class _HealthFlareAppState extends ConsumerState<HealthFlareApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
-    final activeProfile = ref.watch(activeProfileDataProvider);
 
     return StartupNotice(
       notice: widget.startupNotice,
       messengerKey: _messengerKey,
       child: MaterialApp.router(
         title: 'Health Flare',
-        theme: AppTheme.forSeed(activeProfile?.colorSeed),
+        // Always the single audited brand theme (brand-guidelines.md v2.0:
+        // "always one colour", no clinical blues). Never re-themed per
+        // profile — that was v1 behaviour (AppTheme.forSeed, removed) and
+        // it broke both the brand's one-colour rule and the contrast
+        // ratios audited for AppTheme.light's fixed ColorScheme. Profiles
+        // are told apart via AppColors.profileTagPalette (avatars only),
+        // never by recolouring the whole app.
+        theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
         routerConfig: router,
