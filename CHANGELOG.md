@@ -56,7 +56,13 @@ Subsection meanings (from Keep a Changelog):
 - _Nothing yet._
 
 ### Fixed
-- _Nothing yet._
+- The app no longer changes its accent color after you add a second
+  profile; it stays Health Flare's own color throughout.
+- The weather tracking step now takes you straight to the system location
+  permission prompt instead of deciding for you from its own "Continue"
+  button.
+- The weather tracking step no longer shows the bottom tab bar peeking
+  through underneath it.
 
 ### Security
 - _Nothing yet._
