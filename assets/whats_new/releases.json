@@ -2,7 +2,7 @@
   "releases": [
     {
       "version": "1.13.1",
-      "date": null,
+      "date": "2026-12-08",
       "highlights": [],
       "changes": [
         "The app no longer changes its accent color after you add a second profile; it stays Health Flare's own color throughout.",

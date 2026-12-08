@@ -56,6 +56,26 @@ Subsection meanings (from Keep a Changelog):
 - _Nothing yet._
 
 ### Fixed
+- _Nothing yet._
+
+### Security
+- _Nothing yet._
+
+## [1.13.1] - 2026-12-08
+
+### Added
+- _Nothing yet._
+
+### Changed
+- _Nothing yet._
+
+### Deprecated
+- _Nothing yet._
+
+### Removed
+- _Nothing yet._
+
+### Fixed
 - The app no longer changes its accent color after you add a second
   profile; it stays Health Flare's own color throughout.
 - The weather tracking step now takes you straight to the system location
@@ -562,7 +582,8 @@ Subsection meanings (from Keep a Changelog):
 - Offline-first guarantee: zero outbound network requests at runtime, enforced
   by the `url-scan` CI check.
 
-[Unreleased]: https://github.com/Health-Flare/app/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/Health-Flare/app/compare/v1.13.1...HEAD
+[1.13.1]: https://github.com/Health-Flare/app/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/Health-Flare/app/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/Health-Flare/app/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/Health-Flare/app/compare/v1.10.0...v1.11.0
