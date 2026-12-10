@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "1.13.1",
+      "date": "2026-12-08",
+      "highlights": [],
+      "changes": [
+        "The app no longer changes its accent color after you add a second profile; it stays Health Flare's own color throughout.",
+        "The weather tracking step now takes you straight to the system location permission prompt instead of deciding for you from its own \"Continue\" button.",
+        "The weather tracking step no longer shows the bottom tab bar peeking through underneath it."
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-11-17",
       "highlights": [

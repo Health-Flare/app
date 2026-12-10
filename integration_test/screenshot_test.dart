@@ -47,6 +47,9 @@ import 'package:health_flare/features/journal/widgets/journal_entry_card.dart';
 // Sample data
 // ---------------------------------------------------------------------------
 
+// The theme is always AppTheme.light regardless of profile (no more
+// per-profile re-theming — brand-guidelines.md v2.0 "always one colour";
+// see main.dart / app_theme.dart), so no colorSeed override needed here.
 final _sarah = Profile(id: 1, name: 'Sarah Chen', weatherTrackingEnabled: true);
 
 final _fakeWeather = WeatherSnapshot(
@@ -503,6 +506,17 @@ class _FakeWeatherOptIn extends WeatherOptInNotifier {
   Future<void> dismiss({required bool enabled}) async {}
 }
 
+/// Weather opt-in still pending for the active profile, so the Dashboard's
+/// post-setup mini-flow trigger pushes [PostSetupFlowScreen] on first frame.
+/// Used by the 01e_weather_optin screenshot.
+class _FakeWeatherOptInPending extends WeatherOptInNotifier {
+  @override
+  bool build() => true;
+
+  @override
+  Future<void> dismiss({required bool enabled}) async {}
+}
+
 class _FakeFlareList extends FlareListNotifier {
   @override
   List<Flare> build() => _flares;
@@ -738,6 +752,28 @@ void main() {
       await tester.tap(nextButton);
       await _settle(tester);
       await _screenshot(binding, tester, '01d_onboarding_profile');
+    });
+
+    // Post-setup weather opt-in: Dashboard auto-pushes PostSetupFlowScreen
+    // on first frame when weatherOptInProvider says it's still pending.
+    // This is the consent screen shown before any location/weather data
+    // is ever collected (#appstore-5.1.1).
+    testWidgets('01e_weather_optin', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            for (final o in _overrides())
+              if (o.origin != weatherOptInProvider) o,
+            weatherOptInProvider.overrideWith(_FakeWeatherOptInPending.new),
+          ],
+          child: const HealthFlareApp(),
+        ),
+      );
+      await _settle(tester);
+      // Extra pump for the Dashboard's postFrameCallback push to land.
+      await tester.pump();
+      await _settle(tester);
+      await _screenshot(binding, tester, '01e_weather_optin');
     });
 
     testWidgets('02_dashboard', (tester) async {

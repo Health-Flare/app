@@ -10,21 +10,6 @@ import 'package:health_flare/models/profile.dart';
 import 'package:health_flare/core/providers/database_provider.dart';
 
 // ---------------------------------------------------------------------------
-// Color palette: 8 visually distinct Material 3 seed colors, cycled mod 8
-// ---------------------------------------------------------------------------
-
-const _colorPalette = [
-  0xFF6750A4, // purple (default)
-  0xFF006EBF, // blue
-  0xFF006B5C, // teal
-  0xFF2E7D32, // green
-  0xFFE65100, // orange
-  0xFFB00020, // red
-  0xFF4A148C, // deep purple
-  0xFF004D40, // dark teal
-];
-
-// ---------------------------------------------------------------------------
 // Helpers: AppSettings access
 // ---------------------------------------------------------------------------
 
@@ -91,22 +76,24 @@ class ProfileListNotifier extends Notifier<List<Profile>> {
   /// Add a new profile with a never-used id (see [nextProfileId]); the new
   /// profile becomes active.
   ///
-  /// Auto-assigns a [colorSeed] from the palette, cycling by current profile
-  /// count so successive profiles get distinct colors.
+  /// No longer assigns a [colorSeed]: whole-app re-theming per profile was
+  /// v1 behaviour, removed because it violated the brand's single-colour
+  /// identity system and bypassed its audited contrast ratios. Profiles are
+  /// told apart visually via [AppColors.profileTagPalette], keyed off id
+  /// (see `ProfileAvatar._avatarColor`) — colorSeed is unrelated to that
+  /// and kept only for backward compatibility with existing installs.
   Future<void> add({
     required String name,
     DateTime? dateOfBirth,
     String? avatarPath,
   }) async {
     final isar = ref.read(isarProvider);
-    final seed = _colorPalette[state.length % _colorPalette.length];
     // Kept in the app's photos folder under our own name (#105).
     final avatar = await PhotoStore.adopt(avatarPath);
     final row = ProfileIsar()
       ..name = name
       ..dateOfBirth = dateOfBirth
-      ..avatarPath = avatar
-      ..colorSeed = seed;
+      ..avatarPath = avatar;
     await isar.writeTxn(() async {
       row.id = await nextProfileId(isar);
       await isar.profileIsars.put(row);

@@ -111,16 +111,6 @@ abstract final class AppTheme {
 
   static ThemeData get light => _build(_lightColorScheme);
 
-  /// Returns a [ThemeData] derived from the given [seedColor].
-  ///
-  /// Uses Material 3 [ColorScheme.fromSeed] so the entire tonal palette is
-  /// generated from the seed. Falls back to [light] when [seedColor] is null.
-  static ThemeData forSeed(int? seedColor) {
-    if (seedColor == null) return light;
-    final cs = ColorScheme.fromSeed(seedColor: Color(seedColor));
-    return _build(cs);
-  }
-
   static ThemeData _build(ColorScheme cs) => ThemeData(
     useMaterial3: true,
     colorScheme: cs,
