@@ -38,7 +38,7 @@ jobs:
     name: F-Droid recipe format (rewritemeta)
     runs-on: ubuntu-latest
     container:
-      image: debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+      image: debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
     defaults:
       run:
         shell: bash
@@ -63,7 +63,7 @@ jobs:
           - { entry: 2, abi: x86_64 }
     timeout-minutes: 120
     container:
-      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie@sha256:1ea8bef1820bff06c2974e31b4fc4c79c364cd24231b86e71fa4b926797e0dac
+      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie@sha256:dee12d536b891127ee984a699ce6542486f652b740f9f8ed56a9fa5b9c8a2bf2
     defaults:
       run:
         shell: bash
