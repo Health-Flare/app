@@ -42,6 +42,8 @@ jobs:
       # than running them for no reason. Keep this list as-broad-as-native
       # plus the Dart/asset/tooling paths those jobs actually read.
       code: ${{ steps.filter.outputs.code }}
+      # Anything that pins the Flutter SDK (see flutter-pin below).
+      flutter_pin: ${{ steps.filter.outputs.flutter_pin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,6 +78,10 @@ jobs:
               - 'analysis_options.yaml'
               - '.github/workflows/ci.yml'
               - '.github/workflows/build.yml'
+            flutter_pin:
+              - '.github/workflows/**'
+              - 'renovate.json5'
+              - 'scripts/check_flutter_pin.sh'
 
   # ── 1. Dependencies ───────────────────────────────────────────────────────
   flutter-pub-get:
@@ -145,6 +151,18 @@ jobs:
           persist-credentials: false
       - name: Submodule tag matches pubspec.lock
         run: bash scripts/fdroid/check_isar_pin.sh
+
+  flutter-pin:
+    name: Flutter version pin
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.flutter_pin == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Workflows and Renovate pin the same Flutter
+        run: bash scripts/check_flutter_pin.sh
 
   # ── 3. Formatting ──────────────────────────────────────────────────────────
   dart-format:
@@ -242,7 +260,7 @@ jobs:
   gates:
     name: CI gates
     runs-on: ubuntu-latest
-    needs: [changes, flutter-pub-get, url-scan, isar-pin, dart-format, flutter-analyze, flutter-test, tool-packages]
+    needs: [changes, flutter-pub-get, url-scan, isar-pin, flutter-pin, dart-format, flutter-analyze, flutter-test, tool-packages]
     if: always() && github.event_name != 'schedule'
     steps:
       # 'skipped' is expected now, not a failure: every gate job below is
