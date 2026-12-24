@@ -2,7 +2,8 @@
 
 Source files for `flutter_launcher_icons` generation. Pulled from
 [Health-Flare/brand](https://github.com/Health-Flare/brand)@`v2.0.0` —
-that's the canonical source; if the icon needs to change, change it there
+that's the canonical source (v2.3.0 renders these pixel for pixel the same,
+so they weren't re-copied); if the icon needs to change, change it there
 first and re-copy, don't hand-edit these.
 
 - `healthflare-icon-v2.png` — 1024px master, Sunrise background / white
