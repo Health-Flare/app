@@ -2,6 +2,17 @@
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['github>Health-Flare/renovate-configs//flutter-app.json5'],
 
+  // Flutter SDK Renovate uses to regenerate pubspec.lock. Must match
+  // FLUTTER_VERSION in .github/workflows/ (scripts/check_flutter_pin.sh fails
+  // CI otherwise). Without it Renovate takes the newest Flutter the lock's
+  // `sdks:` range allows, so lock-file maintenance resolves packages our
+  // pinned Flutter can't (test_api past flutter_test's exact pin, packages
+  // needing a newer Dart) and the F-Droid `--enforce-lockfile` build fails.
+  // Dart comes with Flutter, so no separate `dart` constraint.
+  constraints: {
+    flutter: '3.47.2',
+  },
+
   packageRules: [
     // Runtime app dependencies (pubspec.yaml `dependencies:`) sit on top of
     // platform channels (biometrics, secure storage, encrypted SQLite),
