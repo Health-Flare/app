@@ -153,6 +153,37 @@ Feature: Profile Management
     When I export a backup and import it on another device
     Then "Sarah"'s height unit is "in"
 
+  # UNVERIFIED (TODO): agent-written from the request to let people turn off
+  # the change line on vital cards (symptoms_and_vitals.feature). Display only.
+
+  @unverified
+  Scenario: The change line is on until someone turns it off
+    Given "Sarah"'s profile was created before this setting existed
+    When I edit the profile "Sarah"
+    Then "Show change since last measure" is on
+    And it is also on for a new profile
+
+  @unverified
+  Scenario: Turn off the change line
+    Given a weight card for "Sarah" shows a change line
+    When I turn off "Show change since last measure" for "Sarah"
+    And I save the changes
+    Then no vital card for "Sarah" shows a change or a last measure
+    And every reading is still shown and unchanged
+    And the setting is still off after restarting the app
+
+  @unverified
+  Scenario: The change line is set per profile
+    Given "Show change since last measure" is off for "Sarah" and on for "Dad"
+    When I switch to "Dad"
+    Then his vital cards show the change line
+
+  @unverified
+  Scenario: The change line setting carries over in a backup
+    Given "Show change since last measure" is off for "Sarah"
+    When I export a backup and import it on another device
+    Then the setting is still off for "Sarah"
+
   Scenario: Change a profile avatar
     Given a profile named "Sarah" exists with no avatar
     When I open the profile settings for "Sarah"
