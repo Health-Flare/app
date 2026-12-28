@@ -10,7 +10,7 @@
   // needing a newer Dart) and the F-Droid `--enforce-lockfile` build fails.
   // Dart comes with Flutter, so no separate `dart` constraint.
   constraints: {
-    flutter: '3.47.2',
+    flutter: '3.50.4',
   },
 
   packageRules: [
