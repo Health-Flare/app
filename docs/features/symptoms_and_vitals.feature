@@ -233,6 +233,108 @@ Feature: Symptom and Vitals Logging
     Then I see all three entries listed in reverse chronological order
 
   # ---------------------------------------------------------------------------
+  # Change since the last measure
+  # ---------------------------------------------------------------------------
+
+  # UNVERIFIED (TODO): agent-written from the request for a change line on
+  # vital cards. Remove each tag once the scenario has been read and agreed.
+  #
+  # Rules
+  # 1. The last measure is the same profile's reading of the same vital logged
+  #    most recently before this one, by logged time and not by when it was
+  #    typed in.
+  # 2. The change is worked out when shown and never saved.
+  # 3. It is the difference between the two values as shown, so the numbers on
+  #    the card always add up.
+  # 4. It says what changed, not whether that is good or bad.
+  # 5. The profile setting that turns it off is in profiles.feature.
+
+  @unverified
+  Scenario: A vital card shows the change since the last measure
+    Given "Sarah" logged a weight of 68 kg on 21 December 2026
+    When she logs a weight of 68.3 kg on 28 December 2026
+    And I view the vitals log
+    Then the 28 December card shows "68.3 kg"
+    And under it "+0.3 kg since last measure (68 kg, 21 Dec 2026)"
+
+  @unverified
+  Scenario Outline: The change shows its direction
+    Given "Sarah" logged a heart rate of 72 BPM yesterday
+    When she logs a heart rate of <value> BPM today
+    Then today's card shows a change of "<change>"
+
+    Examples:
+      | value | change    |
+      | 75    | +3 BPM    |
+      | 70    | -2 BPM    |
+      | 72    | No change |
+
+  @unverified
+  Scenario: The first reading of a vital shows no change line
+    Given "Sarah" has one weight entry and several heart rate entries
+    When I view the vitals log
+    Then the weight card has no change line
+
+  @unverified
+  Scenario: Blood pressure shows both changes
+    Given "Sarah" logged a blood pressure of 120/80 mmHg yesterday
+    When she logs a blood pressure of 125/78 mmHg today
+    Then today's card shows a change of "+5/-2 mmHg"
+
+  @unverified
+  Scenario: Two readings on the same day show the time
+    Given "Sarah" logged a temperature of 37.2 °C at 08:00 today
+    When she logs a temperature of 38.6 °C at 20:00 today
+    Then the 20:00 card shows "+1.4 °C since last measure (37.2 °C, 08:00)"
+
+  @unverified
+  Scenario: The change uses the unit on the card
+    Given "Sarah" logged a weight of 150 lbs yesterday
+    When she logs a weight of 68.5 kg today
+    Then today's card shows a change of "+0.5 kg"
+    And the last measure is shown as "68.0 kg"
+    And the saved reading is still 150 lbs
+
+  @unverified
+  Scenario: The change follows the profile's unit
+    Given "Sarah"'s temperature unit is "°C"
+    And she logged a temperature of 98.6 °F yesterday
+    When she logs a temperature of 100.4 °F today
+    Then today's card shows "38.0 °C" and a change of "+1.0 °C"
+
+  @unverified
+  Scenario: An entry added for a past date is compared in date order
+    Given "Sarah" logged a weight of 68 kg on 1 December and 69 kg on 20 December
+    When she adds a weight of 68.4 kg for 10 December
+    Then the 10 December card shows a change of "+0.4 kg"
+    And the 20 December card shows a change of "+0.6 kg"
+
+  @unverified
+  Scenario: Editing or deleting a reading updates the next card
+    Given "Sarah" logged weights of 68 kg, 68.4 kg and 69 kg on three days in a row
+    When she deletes the 68.4 kg entry
+    Then the 69 kg card shows a change of "+1 kg"
+    When she changes the 68 kg entry to 68.5 kg
+    Then the 69 kg card shows a change of "+0.5 kg"
+
+  @unverified
+  Scenario: Another profile's readings are never the last measure
+    Given "Ethan" logged a weight of 30 kg yesterday
+    When "Sarah" logs her first weight today
+    Then her card has no change line
+
+  @unverified
+  Scenario: The change is not marked as good or bad
+    Given one weight card shows an increase and another shows a decrease
+    Then both change lines use the same colour
+
+  @unverified
+  Scenario: A screen reader says the direction in words
+    Given a weight card shows "+0.3 kg since last measure (68 kg, 21 Dec 2026)"
+    When a screen reader reads the card
+    Then it says "Up 0.3 kg since last measure, 68 kg on 21 Dec 2026"
+
+  # ---------------------------------------------------------------------------
   # Editing and deleting entries
   # ---------------------------------------------------------------------------
 
