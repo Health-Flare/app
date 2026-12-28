@@ -10,7 +10,7 @@ environment:
 dependencies:
   isar_community: 3.4.1 # pinned: must match isar_community_generator below
   args: ^2.6.0
-  csv: ^8.0.0
+  csv: ^9.0.0
 
 dev_dependencies:
   lints: ^6.0.0
