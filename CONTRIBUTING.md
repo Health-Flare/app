@@ -45,18 +45,13 @@ conflict with the Riverpod generator.
    (`lib/features/<feature>/{screens,widgets}`, `lib/core/providers/`, `lib/models/` vs
    `lib/data/models/`).
 4. Add or update tests in `test/`.
-5. For a user-facing change, add an entry under `## [Unreleased]` in `CHANGELOG.md` (past tense,
-   user-facing voice: see that file's own "How to use this file" header). If you're backfilling
-   notes for a range instead of writing them as you go, see
-   [`docs/release-kit.md`](docs/release-kit.md).
-6. Run the local checks before opening a PR:
+5. For a user-facing change, add a file under `changes/` (see
+   [`changes/README.md`](changes/README.md)). Don't edit `CHANGELOG.md`: shared edits there
+   conflicted on every merge.
+6. Run the checks CI runs:
 
    ```bash
-   flutter analyze
-   dart format --output=none --set-exit-if-changed lib/ test/
-   flutter test
-   bash scripts/check_urls.sh
-   bash scripts/check_deps.sh
+   bash scripts/verify.sh
    ```
 
 7. Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
