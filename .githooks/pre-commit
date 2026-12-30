@@ -21,6 +21,11 @@ echo "$STAGED_DART" | xargs dart format --output=write >/dev/null
 # Re-stage any files the formatter rewrote.
 echo "$STAGED_DART" | xargs git add
 
+# Git sets these for hooks. In a worktree they make the flutter tool read
+# this repo as its own checkout and report version 0.0.0-unknown, which
+# breaks `pub get` whenever packages need resolving again.
+unset GIT_DIR GIT_WORK_TREE
+
 echo "→ Offline integrity scan (scripts/check_urls.sh)..."
 if ! bash scripts/check_urls.sh; then
   echo "❌ Offline integrity scan failed: see above."
