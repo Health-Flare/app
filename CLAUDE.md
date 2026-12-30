@@ -2,6 +2,8 @@
 
 Health Flare is a chronic illness tracking companion app for iOS and Android. It's built with Flutter, uses Riverpod for state management, Isar Community for local storage, and follows a feature-first architecture. The app is **offline-first**: no accounts, no cloud sync, no server of ours. The database is included in the OS's own backup (iCloud/Google), which is deliberate (see #97, #98). The one network exception is opt-in weather capture, which sends an approximate location (rounded to ~1 km) to the Open-Meteo API to fetch conditions at the time of a log entry (the location is never stored; only the resulting weather summary is saved). Privacy copy must never say data "never leaves the device": `test/unit/privacy_claims_test.dart` enforces this.
 
+> **Read [docs/working-here.md](docs/working-here.md) first.** It has the rules for specs, tests, people's data and pull requests. This file covers architecture and code patterns.
+
 ## Quick Start Commands
 
 ```bash
@@ -55,11 +57,11 @@ This project is hosted on **GitHub**. Use the `gh` CLI for all repository operat
 
 Name branches by the kind of work, not by tool/author:
 
-- `bug/<short-description>`: bug fixes
+- `fix/<short-description>`: bug fixes
 - `feature/<short-description>`: new features / enhancements
 
 Do **not** prefix branches with `claude/` (or similar tool-identifying prefixes)
-even when a session auto-generates one: rename to `bug/…` or `feature/…` before
+even when a session auto-generates one: rename to `fix/…` or `feature/…` before
 pushing.
 
 ### Linking Starter-Work Branches to Issues
@@ -132,7 +134,7 @@ integration_test/       # E2E tests
 This project follows BDD-style development. The workflow is:
 
 1. **Specify behavior** in `docs/features/*.feature` (Gherkin format)
-2. **Write failing tests** that implement the scenarios
+2. **Write failing tests** that implement the scenarios, but only for scenarios not tagged `@unverified` (`bash scripts/unverified_specs.sh`)
 3. **Implement the feature** in `lib/`
 4. **Validate** by running tests and ensuring they pass
 
@@ -318,7 +320,7 @@ flutter test test/widget/onboarding_screen_test.dart
 
 ### Isar "Failed to load dynamic library"
 
-Run `Isar.initializeIsarCore(download: true)` before opening the database in tests.
+Call `initializeIsarCoreForTests()` (`test/helpers/isar_core.dart`) in `setUpAll`. Don't call `Isar.initializeIsarCore(download: true)` yourself: parallel test files load a half-written library and fail at random.
 
 ### Riverpod Generator Conflicts
 
