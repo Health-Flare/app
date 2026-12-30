@@ -12,6 +12,7 @@ for the full architecture/developer reference. Everything below is secondary.
 - [SDLC_WORKFLOW.md](SDLC_WORKFLOW.md) — the BDD/feature-file workflow this project follows
 - [features/](features/) — Gherkin `.feature` files, the source of truth for app behavior
 - [testing/](testing/) — testing notes and fixtures
+- [agent-worker.md](agent-worker.md): hand an agreed issue to a coding agent and get a draft PR
 - [bugs-macos-desktop.md](bugs-macos-desktop.md) — known macOS desktop issues (don't affect
   iOS/Android)
 
